@@ -3,7 +3,7 @@
 Official [Archipelago](https://archipelago.gg/) multiworld integration for **[Catoptrum](https://effigy-analytics.com/studios/catoptrum)** — play Catoptrum in a shared multiworld alongside friends playing Hollow Knight, Ocarina of Time, Balatro, Stardew Valley, or any other Archipelago game!
 
 ### Quick Links
-- **Live Interactive YAML Generator:** [effigy-analytics.github.io/catoptrum-archipelago](https://effigy-analytics.github.io/catoptrum-archipelago/)
+- **Live Interactive YAML Generator:** [effigy-analytics.com/studios/catoptrum/archipelago](https://effigy-analytics.com/studios/catoptrum/archipelago)
 - **Download `catoptrum.apworld`:** [Latest Release](https://github.com/effigy-analytics/catoptrum-archipelago/releases/latest) *(also bundled natively inside Catoptrum under **Settings → Mods → Archipelago → Export APWorld**)*
 - **Friend Quick-Start Guide:** [FRIEND_GUIDE.md](FRIEND_GUIDE.md)
 - **Starter Player YAML:** [Catoptrum_Friend_Template.yaml](Catoptrum_Friend_Template.yaml)
@@ -15,7 +15,7 @@ Official [Archipelago](https://archipelago.gg/) multiworld integration for **[Ca
 You do **not** need Python, Git, or any external client. Catoptrum has a native Archipelago client built right in!
 
 1. **Generate your Player YAML** (pick one):
-   - Use the **[Web YAML Generator](https://effigy-analytics.github.io/catoptrum-archipelago/)**, pick a preset, enter your slot name, and click **Download .yaml**.
+   - Use the **[Web YAML Generator](https://effigy-analytics.com/studios/catoptrum/archipelago)**, pick a preset, enter your slot name, and click **Download .yaml**.
    - Or open **Settings → Mods → Archipelago** inside Catoptrum → **Options** tab → **Room** tab → **Export Player YAML**.
    - Or download [Catoptrum_Friend_Template.yaml](Catoptrum_Friend_Template.yaml) and change `name: YourNameHere` to your name.
 2. **Send your `.yaml` to the Host.**
