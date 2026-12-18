@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catoptrum — Archipelago YAML Generator</title>
+  <style>
+    :root {
+      --bg: #0c101d;
+      --panel: #141a2e;
+      --border: #2a3558;
+      --gold: #e0b861;
+      --text: #e8ecf8;
+      --muted: #98a4c4;
+      --ok: #58c98a;
+      --warn: #e06c75;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 2rem; font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { color: var(--gold); margin: 0 0 0.25rem; font-size: 1.85rem; }
+    .sub { color: var(--muted); margin-bottom: 1.5rem; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    button {
+      background: #1f2947; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.5rem 0.9rem; cursor: pointer; font-weight: 600;
+    }
+    button:hover { border-color: var(--gold); color: var(--gold); }
+    button.primary { background: var(--gold); color: #111524; border-color: var(--gold); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.92rem; }
+    input[type="text"], input[type="number"], select {
+      background: #0d1222; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.45rem 0.6rem; font-size: 0.95rem;
+    }
+    .row-check { flex-direction: row; align-items: center; gap: 0.55rem; }
+    .desc { font-size: 0.78rem; color: var(--muted); }
+    .meter { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .meter.ok { color: var(--ok); }
+    .meter.bad { color: var(--warn); }
+    pre {
+      background: #080b14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 1rem; overflow-x: auto; font-size: 0.86rem; margin: 0.75rem 0 0;
+    }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Catoptrum — Archipelago YAML Generator</h1>
+    <div class="sub">Driven directly by Catoptrum's canonical <code>options.json</code> &amp; <code>data.json</code>.</div>
+
+    <div class="card">
+      <div class="grid">
+        <label>
+          Slot Name
+          <input id="slotName" type="text" value="CatoptrumPlayer" maxlength="16" />
+          <span class="desc">Your player name in the Archipelago multiworld room.</span>
+        </label>
+        <div>
+          <strong>Community Presets</strong>
+          <div id="presets" class="presets"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="groups"></div>
+
+    <div class="card">
+      <div id="meter" class="meter ok">Loading schema...</div>
+      <div class="actions" style="margin-top: 0.85rem;">
+        <button class="primary" id="downloadBtn">Download .yaml</button>
+        <button id="copyBtn">Copy YAML</button>
+      </div>
+      <pre id="yamlOut"></pre>
+    </div>
+  </div>
+
+  <script>
+    const GROUP_LABELS = {
+      goal: 'Goal & Pacing',
+      checks: 'Modular Check Categories',
+      gates: 'Gates & Chapter Keys',
+      deathlink: 'DeathLink',
+      traps: 'Traps (Per-Trap Weights)',
+      shuffles: 'Local Randomizer Shuffles ("Both" Mode)',
+    };
+
+    let schema = null;
+    let dataPkg = null;
+    const state = {};
+
+    function computeBalance() {
+      if (!dataPkg) return { locs: 0, items: 0, valid: true };
+      const locs = dataPkg.locations.filter((loc) => {
+        if (loc.key === 'victory') return false;
+        const c = loc.category;
+        if (c === 'readings') return !!state.reading_checks;
+        if (c === 'stars') {
+          if (state.star_checks === 'none') return false;
+          return loc.variant === 2 || state.star_checks === 'three';
+        }
+        if (c === 'chapters') return !!state.chapter_checks;
+        if (c === 'trials' || c === 'trial_prizes') return !!state.trial_checks;
+        if (c === 'shop') {
+          if (state.shop_checks === 'off') return false;
+          return loc.variant == null || state.shop_checks === 'all';
+        }
+        if (c === 'divination') {
+          if (state.divination_checks === 'off') return false;
+          return loc.variant == null || state.divination_checks === 'all';
+        }
+        if (c === 'milestones') return !!state.milestone_checks;
+        return true;
+      }).length;
+
+      let skippedKeys = 0;
+      const startKeys = Number(state.starting_chapter_keys || 0);
+      const items = dataPkg.items.filter((it) => {
+        if (it.kind === 'filler' || it.kind === 'trap') return false;
+        if (it.kind === 'chapter_key') {
+          if (state.chapter_keys === 'off' || it.key === 'chapter_key:first_readings') return false;
+          if (skippedKeys < startKeys) { skippedKeys++; return false; }
+        }
+        return true;
+      }).length;
+
+      return { locs, items, valid: locs >= items };
+    }
+
+    function renderYaml() {
+      const slot = (document.getElementById('slotName').value || 'CatoptrumPlayer').trim();
+      const lines = [
+        `# Catoptrum Archipelago YAML (schema v${schema.schema_version})`,
+        `name: ${slot}`,
+        'description: Generated with Catoptrum YAML Generator',
+        'game: Catoptrum',
+        'Catoptrum:',
+        '  progression_balancing: 50',
+        '  accessibility: full',
+      ];
+      for (const opt of schema.options) {
+        lines.push(`  ${opt.id}: ${state[opt.id]}`);
+      }
+      document.getElementById('yamlOut').textContent = lines.join('\n') + '\n';
+
+      const bal = computeBalance();
+      const meter = document.getElementById('meter');
+      meter.className = 'meter ' + (bal.valid ? 'ok' : 'bad');
+      meter.textContent = bal.valid
+        ? `Valid Pool — ${bal.locs} enabled checks / ${bal.items} core items (${bal.locs - bal.items} filler/trap slots)`
+        : `Invalid Pool — ${bal.locs} enabled checks is fewer than ${bal.items} core items. Enable more check categories.`;
+    }
+
+    function renderControls() {
+      const groupsEl = document.getElementById('groups');
+      groupsEl.innerHTML = '';
+      const order = ['goal', 'checks', 'gates', 'deathlink', 'traps', 'shuffles'];
+      for (const g of order) {
+        const opts = schema.options.filter((o) => o.group === g);
+        if (!opts.length) continue;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3 style="margin:0 0 0.85rem;color:var(--gold)">${GROUP_LABELS[g] || g}</h3>`;
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        for (const opt of opts) {
+          const lbl = document.createElement('label');
+          if (opt.type === 'toggle') {
+            lbl.className = 'row-check';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.checked = !!state[opt.id];
+            input.addEventListener('change', () => { state[opt.id] = input.checked; renderYaml(); });
+            lbl.append(input, document.createTextNode(opt.label));
+            const wrap = document.createElement('div');
+            wrap.append(lbl);
+            const d = document.createElement('div');
+            d.className = 'desc';
+            d.textContent = opt.description;
+            wrap.append(d);
+            grid.append(wrap);
+          } else if (opt.type === 'choice') {
+            lbl.append(document.createTextNode(opt.label));
+            const sel = document.createElement('select');
+            for (const c of opt.choices) {
+              const o = document.createElement('option');
+              o.value = c; o.textContent = c;
+              if (state[opt.id] === c) o.selected = true;
+              sel.append(o);
+            }
+            sel.addEventListener('change', () => { state[opt.id] = sel.value; renderYaml(); });
+            lbl.append(sel);
+            const d = document.createElement('span');
+            d.className = 'desc'; d.textContent = opt.description;
+            lbl.append(d);
+            grid.append(lbl);
+          } else {
+            lbl.append(document.createTextNode(`${opt.label} (${opt.min}–${opt.max})`));
+            const input = document.createElement('input');
+            input.type = 'number'; input.min = opt.min; input.max = opt.max;
+            input.value = state[opt.id];
+            input.addEventListener('input', () => {
+              state[opt.id] = Math.max(opt.min, Math.min(opt.max, Number(input.value || opt.min)));
+              renderYaml();
+            });
+            lbl.append(input);
+            const d = document.createElement('span');
+            d.className = 'desc'; d.textContent = opt.description;
+            lbl.append(d);
+            grid.append(lbl);
+          }
+        }
+        card.append(grid);
+        groupsEl.append(card);
+      }
+    }
+
+    async function init() {
+      const [optRes, dataRes] = await Promise.all([
+        fetch('./options.json'),
+        fetch('./data.json'),
+      ]);
+      schema = await optRes.json();
+      dataPkg = await dataRes.json();
+      for (const opt of schema.options) state[opt.id] = opt.default;
+
+      const presetsEl = document.getElementById('presets');
+      for (const p of schema.presets) {
+        const btn = document.createElement('button');
+        btn.textContent = p.name;
+        btn.title = p.description;
+        btn.addEventListener('click', () => {
+          for (const opt of schema.options) state[opt.id] = opt.default;
+          Object.assign(state, p.values);
+          renderControls();
+          renderYaml();
+        });
+        presetsEl.append(btn);
+      }
+
+      document.getElementById('slotName').addEventListener('input', renderYaml);
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('yamlOut').textContent);
+      });
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        const slot = (document.getElementById('slotName').value || 'CatoptrumPlayer').trim();
+        const blob = new Blob([document.getElementById('yamlOut').textContent], { type: 'text/yaml' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${slot}_Catoptrum.yaml`;
+        a.click();
+      });
+
+      renderControls();
+      renderYaml();
+    }
+
+    init().catch((err) => {
+      document.getElementById('meter').className = 'meter bad';
+      document.getElementById('meter').textContent = 'Serve from repo root (e.g. python3 -m http.server) to load options.json & data.json: ' + err;
+    });
+  </script>
+</body>
+</html>

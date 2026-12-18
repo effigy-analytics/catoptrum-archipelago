@@ -1,0 +1,8 @@
+[
+  { "name": "Chapter 2 Key", "type": "toggle", "codes": "key_ch2" },
+  { "name": "Chapter 3 Key", "type": "toggle", "codes": "key_ch3" },
+  { "name": "Chapter 4 Key", "type": "toggle", "codes": "key_ch4" },
+  { "name": "Chapter 5 Key", "type": "toggle", "codes": "key_ch5" },
+  { "name": "Chapter 6 Key", "type": "toggle", "codes": "key_ch6" },
+  { "name": "Trials Defeated", "type": "consumable", "max_quantity": 6, "codes": "trials_done" }
+]

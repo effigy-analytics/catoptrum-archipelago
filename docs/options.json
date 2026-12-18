@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "game": "Catoptrum",
+  "options": [
+    {"id": "goal", "group": "goal", "label": "Victory Goal", "type": "choice", "default": "ending", "choices": ["ending", "trials_n", "final_52"], "description": "ending = Final 52 + all 6 Trials; trials_n = N Trials; final_52 = any Final 52 win."},
+    {"id": "trials_required", "group": "goal", "label": "Trials Required (trials_n)", "type": "range", "default": 6, "min": 1, "max": 6, "description": "Number of Trials needed when goal is trials_n."},
+    {"id": "reading_checks", "group": "checks", "label": "Reading First-Clear Checks", "type": "toggle", "default": true, "description": "Each built-in Reading deck sends a check on first tracked clear."},
+    {"id": "star_checks", "group": "checks", "label": "Star Threshold Checks", "type": "choice", "default": "two", "choices": ["none", "two", "three"], "description": "none = off; two = two-tier checks; three = two-tier and three-tier checks."},
+    {"id": "chapter_checks", "group": "checks", "label": "Chapter Completion Checks", "type": "toggle", "default": true, "description": "Completing each chapter sends a check."},
+    {"id": "trial_checks", "group": "checks", "label": "Trial & Trial Prize Checks", "type": "toggle", "default": true, "description": "Defeating a chapter Trial and claiming its prize slot each send checks."},
+    {"id": "shop_checks", "group": "checks", "label": "Shop Purchase Checks", "type": "choice", "default": "first", "choices": ["off", "first", "all"], "description": "off = none; first = first purchase per item; all = every upgrade tier."},
+    {"id": "divination_checks", "group": "checks", "label": "Divination Node Checks", "type": "choice", "default": "first", "choices": ["off", "first", "all"], "description": "off = none; first = first level per node; all = every node level."},
+    {"id": "milestone_checks", "group": "checks", "label": "Milestone Checks", "type": "toggle", "default": true, "description": "Each in-game milestone sends a check when triggered."},
+    {"id": "chapter_keys", "group": "gates", "label": "Chapter Keys", "type": "choice", "default": "replaces_vanilla", "choices": ["off", "added", "replaces_vanilla"], "description": "replaces_vanilla = Keys replace chapter gates; added = Keys + vanilla; off = vanilla."},
+    {"id": "starting_chapter_keys", "group": "gates", "label": "Starting Chapter Keys", "type": "range", "default": 0, "min": 0, "max": 5, "description": "Extra Chapter Keys placed in your starting inventory."},
+    {"id": "death_link", "group": "deathlink", "label": "DeathLink", "type": "toggle", "default": false, "description": "Losing a tracked Reading sends a DeathLink to connected players."},
+    {"id": "death_link_mode", "group": "deathlink", "label": "Incoming DeathLink Effect", "type": "choice", "default": "end_reading", "choices": ["end_reading", "lose_life"], "description": "end_reading = immediately lose the current Reading; lose_life = lose 1 life (non-lethal)."},
+    {"id": "trap_chance", "group": "traps", "label": "Trap Percentage (of Filler)", "type": "range", "default": 0, "min": 0, "max": 50, "description": "Percentage of filler items replaced with Traps (0 = traps disabled)."},
+    {"id": "trap_weight_shroud", "group": "traps", "label": "Shroud Trap Weight", "type": "range", "default": 34, "min": 0, "max": 100, "description": "Relative weight of Shroud traps (suit_shroud passive omen on next Reading)."},
+    {"id": "trap_weight_tithe", "group": "traps", "label": "Tithe Trap Weight", "type": "range", "default": 33, "min": 0, "max": 100, "description": "Relative weight of Tithe traps (gold_tithe passive omen on next Reading)."},
+    {"id": "trap_weight_curse", "group": "traps", "label": "Curse Trap Weight", "type": "range", "default": 33, "min": 0, "max": 100, "description": "Relative weight of Curse traps (streak_curse passive omen on next Reading)."},
+    {"id": "pays_shuffle", "group": "shuffles", "label": "Shuffle Paid Properties", "type": "toggle", "default": false, "description": "Permutes which partial-credit property each chapter pays."},
+    {"id": "contract_shuffle", "group": "shuffles", "label": "Shuffle Chapter Contracts", "type": "toggle", "default": false, "description": "Permutes chapter Contracts (Glass Cannon kept at Chapter 4 or later)."},
+    {"id": "guide_by_fate", "group": "shuffles", "label": "Guide by Fate", "type": "toggle", "default": false, "description": "Assigns a deterministic seeded Guide at save creation."}
+  ],
+  "presets": [
+    {"id": "standard_multiworld", "name": "Standard Multiworld", "description": "Balanced full campaign (~268 checks), Chapter Keys on, traps off.", "values": {}},
+    {"id": "quick_race", "name": "Quick Stream Race (60–90m)", "description": "3 Trials goal, 2 starting Chapter Keys, fast pacing for live races.", "values": {"divination_checks": "off", "goal": "trials_n", "shop_checks": "first", "star_checks": "none", "starting_chapter_keys": 2, "trials_required": 3}},
+    {"id": "chaos_deathlink", "name": "Chaos DeathLink", "description": "DeathLink (end_reading), 25% Traps, and all local shuffles enabled.", "values": {"contract_shuffle": true, "death_link": true, "death_link_mode": "end_reading", "guide_by_fate": true, "pays_shuffle": true, "trap_chance": 25}},
+    {"id": "trials_blitz", "name": "Trials Blitz", "description": "All 6 Trials goal with maximum checks (every shop tier & Divination level).", "values": {"divination_checks": "all", "goal": "trials_n", "shop_checks": "all", "star_checks": "three", "trials_required": 6}}
+  ]
+}
