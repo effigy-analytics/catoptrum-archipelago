@@ -1,46 +1,35 @@
-# Catoptrum — Archipelago Friend Playtest Template
+# Catoptrum — Archipelago Player Template
 #
 # HOW TO USE:
-#   1. Change "YourNameHere" below to your player/slot name (no spaces recommended).
-#   2. Optional: toggle death_link to true if your group is playing with DeathLink!
-#   3. Send this file back to the host to include in the multiworld generation.
-
+#   1. Replace 'YourNameHere' below with your slot name (letters/numbers, no spaces).
+#   2. Adjust any options you want (or customize visually at https://catoptrum.com/archipelago).
+#   3. Send this file to your multiworld host (or upload it to archipelago.gg/uploads
+#      alongside catoptrum.apworld).
+#
+# Catoptrum Archipelago YAML (generated from canonical option schema v1)
 name: YourNameHere
-description: Catoptrum Standard Multiworld (Friend Playtest)
+description: Catoptrum Multiworld Slot
 game: Catoptrum
-
 Catoptrum:
   progression_balancing: 50
   accessibility: full
-
-  # Win condition: all_trials (default), trials_n, final_trial, or reading_count
-  goal: all_trials
-  trials_required: 5
-
-  # Check categories (turn any off for a shorter/faster seed)
+  goal: ending
+  trials_required: 6
   reading_checks: true
-  star_checks: two_star
+  star_checks: two
   chapter_checks: true
   trial_checks: true
-  shop_checks: true
-  divination_checks: true
+  shop_checks: first
+  divination_checks: first
   milestone_checks: true
-
-  # Progression & Chapter Keys (replaces_vanilla | added | off)
   chapter_keys: replaces_vanilla
   starting_chapter_keys: 0
-
-  # Traps (0 = off by default; raise to 10-25 for chaos)
+  death_link: false
+  death_link_mode: end_reading
   trap_chance: 0
   trap_weight_shroud: 34
   trap_weight_tithe: 33
   trap_weight_curse: 33
-
-  # DeathLink (false by default; mode: end_reading or lose_life)
-  death_link: false
-  death_link_mode: end_reading
-
-  # Local Randomizer Shuffles
   pays_shuffle: false
   contract_shuffle: false
   guide_by_fate: false
