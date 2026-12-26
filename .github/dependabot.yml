@@ -1,0 +1,24 @@
+# Template source: effigy-analytics/.github/templates/dependabot/actions-only.yml
+# Low-activity public companion repo: version updates run monthly with a 7-day
+# cooldown; security updates are raised immediately on advisory match.
+# Omitting `labels:` lets Dependabot create its default `dependencies` and
+# ecosystem labels cleanly.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "09:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 5
+    rebase-strategy: "disabled"
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore(deps)"
