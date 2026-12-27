@@ -14,12 +14,12 @@ import json
 import pkgutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 WORLD_DIR = Path(__file__).resolve().parent
 
 
-def _read_world_json(filename: str) -> Dict[str, Any]:
+def _read_world_json(filename: str) -> dict[str, Any]:
     raw = pkgutil.get_data(__name__, filename)
     if raw is not None:
         return json.loads(raw.decode("utf-8"))
@@ -27,24 +27,24 @@ def _read_world_json(filename: str) -> Dict[str, Any]:
         return json.load(fh)
 
 
-def load_data_package() -> Dict[str, Any]:
+def load_data_package() -> dict[str, Any]:
     return _read_world_json("data.json")
 
 
-def load_options_schema() -> Dict[str, Any]:
+def load_options_schema() -> dict[str, Any]:
     return _read_world_json("options.json")
 
 
-def default_option_values() -> Dict[str, Any]:
+def default_option_values() -> dict[str, Any]:
     schema = load_options_schema()
     return {opt["id"]: opt["default"] for opt in schema["options"]}
 
 
-def enabled_locations(options: Dict[str, Any], data: Dict[str, Any] | None = None) -> List[Dict[str, Any]]:
+def enabled_locations(options: dict[str, Any], data: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Filter data.json locations by the slot's modular check category options."""
     data = data or load_data_package()
     opts = {**default_option_values(), **(options or {})}
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for loc in data["locations"]:
         cat = loc["category"]
         key = loc["key"]
@@ -81,11 +81,11 @@ def enabled_locations(options: Dict[str, Any], data: Dict[str, Any] | None = Non
     return out
 
 
-def build_item_pool(options: Dict[str, Any], data: Dict[str, Any] | None = None) -> List[Dict[str, Any]]:
+def build_item_pool(options: dict[str, Any], data: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Build the core non-filler item pool (unlocks, grants, Chapter Keys)."""
     data = data or load_data_package()
     opts = {**default_option_values(), **(options or {})}
-    pool: List[Dict[str, Any]] = []
+    pool: list[dict[str, Any]] = []
     keys_mode = opts["chapter_keys"]
     starting_keys = int(opts.get("starting_chapter_keys", 0))
     keys_skipped = 0
@@ -117,7 +117,7 @@ class PoolSummary:
     reason: str = ""
 
 
-def evaluate_pool(options: Dict[str, Any], data: Dict[str, Any] | None = None) -> PoolSummary:
+def evaluate_pool(options: dict[str, Any], data: dict[str, Any] | None = None) -> PoolSummary:
     """Validate that enabled locations can hold all required progression/useful items."""
     data = data or load_data_package()
     opts = {**default_option_values(), **(options or {})}
@@ -144,7 +144,7 @@ def evaluate_pool(options: Dict[str, Any], data: Dict[str, Any] | None = None) -
     )
 
 
-def build_slot_data(options: Dict[str, Any]) -> Dict[str, Any]:
+def build_slot_data(options: dict[str, Any]) -> dict[str, Any]:
     """Return the slot_data payload sent to the Catoptrum Lua client on Connected."""
     opts = {**default_option_values(), **(options or {})}
     return {
@@ -176,8 +176,9 @@ def build_slot_data(options: Dict[str, Any]) -> Dict[str, Any]:
 # Archipelago 0.6.x World subclass (active when dropped into custom_worlds/)
 # ---------------------------------------------------------------------------
 try:
-    from BaseClasses import Item, ItemClassification, Location, Region
-    from worlds.AutoWorld import WebWorld, World
+    from BaseClasses import Item, ItemClassification, Location, Region  # ty: ignore[import-not-found]
+    from worlds.AutoWorld import WebWorld, World  # ty: ignore[import-not-found]
+
     from .options import CatoptrumOptions
 
     _DATA = load_data_package()
@@ -204,7 +205,7 @@ try:
         item_name_to_id = {it["name"]: it["id"] for it in _DATA["items"]}
         location_name_to_id = {loc["name"]: loc["id"] for loc in _DATA["locations"] if loc["key"] != "victory"}
 
-        def _opts_dict(self) -> Dict[str, Any]:
+        def _opts_dict(self) -> dict[str, Any]:
             o = self.options
             return {
                 "goal": o.goal.current_key,
@@ -251,7 +252,7 @@ try:
             self.multiworld.regions.append(menu)
 
             chapter_keys = [it for it in _DATA["items"] if it["kind"] == "chapter_key"]
-            chapter_regions: List[Region] = []
+            chapter_regions: list[Region] = []
             for idx, key_item in enumerate(chapter_keys, start=1):
                 reg = Region(f"Chapter {idx}", self.player, self.multiworld)
                 self.multiworld.regions.append(reg)
@@ -260,8 +261,7 @@ try:
                     menu.connect(reg)
                 else:
                     key_name = key_item["name"]
-                    menu.connect(reg, f"Unlock Chapter {idx}",
-                                 lambda state, kn=key_name: state.has(kn, self.player))
+                    menu.connect(reg, f"Unlock Chapter {idx}", lambda state, kn=key_name: state.has(kn, self.player))
 
             active_locs = enabled_locations(opts, _DATA)
             for i, loc in enumerate(active_locs):
@@ -271,9 +271,7 @@ try:
             # Victory event in the final region
             final_reg = chapter_regions[-1] if chapter_regions else menu
             victory_loc = CatoptrumLocation(self.player, "Victory", None, final_reg)
-            victory_loc.place_locked_item(
-                CatoptrumItem("Victory", ItemClassification.progression, None, self.player)
-            )
+            victory_loc.place_locked_item(CatoptrumItem("Victory", ItemClassification.progression, None, self.player))
             final_reg.locations.append(victory_loc)
 
         def create_items(self) -> None:
@@ -284,9 +282,12 @@ try:
 
             # Precollect starting Chapter Keys
             if opts["chapter_keys"] != "off" and opts["starting_chapter_keys"] > 0:
-                keys = [it for it in _DATA["items"]
-                        if it["kind"] == "chapter_key" and it["key"] != "chapter_key:first_readings"]
-                for key_item in keys[:opts["starting_chapter_keys"]]:
+                keys = [
+                    it
+                    for it in _DATA["items"]
+                    if it["kind"] == "chapter_key" and it["key"] != "chapter_key:first_readings"
+                ]
+                for key_item in keys[: opts["starting_chapter_keys"]]:
                     self.multiworld.push_precollected(self.create_item(key_item["name"]))
 
             pool = [self.create_item(it["name"]) for it in build_item_pool(opts, _DATA)]
@@ -311,11 +312,9 @@ try:
             self.multiworld.itempool += pool
 
         def set_rules(self) -> None:
-            self.multiworld.completion_condition[self.player] = (
-                lambda state: state.has("Victory", self.player)
-            )
+            self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
 
-        def fill_slot_data(self) -> Dict[str, Any]:
+        def fill_slot_data(self) -> dict[str, Any]:
             return build_slot_data(self._opts_dict())
 
 except ImportError:  # pragma: no cover - running outside Archipelago checkout

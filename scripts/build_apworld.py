@@ -4,8 +4,8 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "catoptrum"
@@ -17,7 +17,8 @@ SKIP_PARTS = {"__pycache__", "tests"}
 def build(out_path: Path = DEFAULT_OUT) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     files = sorted(
-        p for p in SRC_DIR.rglob("*")
+        p
+        for p in SRC_DIR.rglob("*")
         if p.is_file()
         and not any(part in SKIP_PARTS for part in p.relative_to(SRC_DIR).parts)
         and not p.name.endswith(".pyc")
